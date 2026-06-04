@@ -3,8 +3,8 @@ package com.jty.bs.ai;
 import com.jty.bs.ai.dto.AiMessage;
 import com.jty.bs.ai.dto.AiRequestDTO;
 import com.jty.bs.ai.dto.AiResponseDTO;
+import com.jty.bs.module.system.service.ApiConfigService;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.ResourceAccessException;
@@ -18,21 +18,15 @@ import java.util.List;
  * Calls the OpenAI-compatible /v1/chat/completions endpoint
  * via RestTemplate with configurable timeout.
  *
- * Frontend NEVER calls this directly — all AI requests go through
- * the backend ChatController → ChatService → DeepSeekClient.
+ * API URL / Key / Model are read from ApiConfigService at runtime,
+ * so changes via the settings UI take effect immediately without restart.
  */
 @Slf4j
 @Component
 public class DeepSeekClient {
 
-    @Value("${deepseek.api.url}")
-    private String apiUrl;
-
-    @Value("${deepseek.api.key}")
-    private String apiKey;
-
-    @Value("${deepseek.api.model:deepseek-chat}")
-    private String model;
+    @Resource
+    private ApiConfigService apiConfigService;
 
     @Resource
     private RestTemplate restTemplate;
@@ -45,6 +39,11 @@ public class DeepSeekClient {
      * @throws ResourceAccessException on timeout or connection failure
      */
     public AiResponseDTO chat(List<AiMessage> messages) {
+        // Read config dynamically — supports runtime changes
+        String apiUrl = apiConfigService.getApiUrl();
+        String apiKey = apiConfigService.getApiKey();
+        String model = apiConfigService.getModel();
+
         // Build request body
         AiRequestDTO request = new AiRequestDTO();
         request.setModel(model);
@@ -60,7 +59,7 @@ public class DeepSeekClient {
 
         HttpEntity<AiRequestDTO> entity = new HttpEntity<>(request, headers);
 
-        log.info("Calling DeepSeek API: model={}, messages count={}", model, messages.size());
+        log.info("Calling AI API: url={}, model={}, messages count={}", maskUrl(apiUrl), model, messages.size());
 
         // Execute POST request
         ResponseEntity<AiResponseDTO> response = restTemplate.exchange(
@@ -72,9 +71,14 @@ public class DeepSeekClient {
 
         AiResponseDTO body = response.getBody();
         if (body != null && body.getUsage() != null) {
-            log.info("DeepSeek response: tokens used={}", body.getUsage().getTotalTokens());
+            log.info("AI response: tokens used={}", body.getUsage().getTotalTokens());
         }
 
         return body;
+    }
+
+    private String maskUrl(String url) {
+        if (url == null) return null;
+        return url.replaceAll("//[^@]+@", "//***@");
     }
 }

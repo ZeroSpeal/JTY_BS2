@@ -70,3 +70,14 @@ CREATE TABLE IF NOT EXISTS collect (
 );
 CREATE INDEX IF NOT EXISTS idx_collect_user ON collect (user_id);
 CREATE INDEX IF NOT EXISTS idx_collect_record ON collect (record_id);
+
+-- 6. 系统配置表（Key-Value存储，用于API设置等运行时可改配置）
+CREATE TABLE IF NOT EXISTS system_config (
+    id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+    config_key  VARCHAR(100)  NOT NULL,
+    config_value VARCHAR(500) NOT NULL,
+    deleted     INT          NOT NULL DEFAULT 0,
+    create_time TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    update_time TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uk_config_key ON system_config (config_key);

@@ -22,7 +22,8 @@
           <el-dropdown @command="handleCommand">
             <span class="admin-user">{{ userStore.userInfo?.username }}</span>
             <template #dropdown>
-              <el-dropdown-item command="logout">退出登录</el-dropdown-item>
+              <el-dropdown-item command="settings">⚙️ API设置</el-dropdown-item>
+              <el-dropdown-item command="logout" divided>退出登录</el-dropdown-item>
             </template>
           </el-dropdown>
         </div>
@@ -32,6 +33,9 @@
         <router-view />
       </el-main>
     </el-container>
+
+    <!-- API Settings Dialog -->
+    <ApiSettingsDialog ref="settingsDialogRef" />
   </el-container>
 </template>
 
@@ -45,12 +49,14 @@ import { useAppStore } from '@/stores/app'
 import { useChatStore } from '@/stores/chat'
 import { logout } from '@/utils/auth'
 import SidebarMenu from '@/components/admin/SidebarMenu.vue'
+import ApiSettingsDialog from '@/components/common/ApiSettingsDialog.vue'
 
 const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
 const appStore = useAppStore()
 const chatStore = useChatStore()
+const settingsDialogRef = ref(null)
 
 const sidebarCollapsed = computed(() => appStore.sidebarCollapsed)
 const toggleSidebar = () => appStore.toggleSidebar()
@@ -58,7 +64,9 @@ const toggleSidebar = () => appStore.toggleSidebar()
 const currentTitle = computed(() => route.meta.title || '')
 
 function handleCommand(cmd) {
-  if (cmd === 'logout') {
+  if (cmd === 'settings') {
+    settingsDialogRef.value.show()
+  } else if (cmd === 'logout') {
     handleLogout()
   }
 }

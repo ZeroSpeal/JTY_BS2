@@ -23,6 +23,7 @@
           </span>
           <template #dropdown>
             <el-dropdown-menu>
+              <el-dropdown-item command="settings">⚙️ API设置</el-dropdown-item>
               <el-dropdown-item command="profile">个人信息</el-dropdown-item>
               <el-dropdown-item v-if="userStore.isAdmin" command="admin" divided>管理后台</el-dropdown-item>
               <el-dropdown-item command="logout" divided>退出登录</el-dropdown-item>
@@ -36,6 +37,9 @@
     <el-main class="main-content">
       <router-view />
     </el-main>
+
+    <!-- API Settings Dialog -->
+    <ApiSettingsDialog ref="settingsDialogRef" />
   </el-container>
 </template>
 
@@ -46,6 +50,7 @@ import { ElMessageBox } from 'element-plus'
 import { useUserStore } from '@/stores/user'
 import { useChatStore } from '@/stores/chat'
 import { logout } from '@/utils/auth'
+import ApiSettingsDialog from '@/components/common/ApiSettingsDialog.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -53,6 +58,7 @@ const userStore = useUserStore()
 const chatStore = useChatStore()
 
 const mobileMenuOpen = ref(false)
+const settingsDialogRef = ref(null)
 
 const activeMenu = computed(() => {
   if (route.path.startsWith('/collect')) return '/collect'
@@ -62,6 +68,9 @@ const activeMenu = computed(() => {
 
 function handleCommand(cmd) {
   switch (cmd) {
+    case 'settings':
+      settingsDialogRef.value.show()
+      break
     case 'profile':
       router.push('/profile')
       break

@@ -30,6 +30,10 @@ const chatChartRef = ref(null)
 let userChart = null
 let chatChart = null
 
+function cssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+}
+
 function initUserChart() {
   if (!userChartRef.value) return
   userChart = echarts.init(userChartRef.value)
@@ -38,7 +42,7 @@ function initUserChart() {
     grid: { left: 50, right: 20, top: 20, bottom: 30 },
     xAxis: { type: 'category', data: props.userData.map(d => d.date), axisLabel: { rotate: 45 } },
     yAxis: { type: 'value', minInterval: 1 },
-    series: [{ type: 'line', data: props.userData.map(d => d.count), smooth: true, areaStyle: { opacity: 0.3 }, itemStyle: { color: '#409eff' } }]
+    series: [{ type: 'line', data: props.userData.map(d => d.count), smooth: true, areaStyle: { opacity: 0.3 }, itemStyle: { color: cssVar('--color-primary') || '#409eff' } }]
   })
 }
 
@@ -50,7 +54,7 @@ function initChatChart() {
     grid: { left: 50, right: 20, top: 20, bottom: 30 },
     xAxis: { type: 'category', data: props.chatData.map(d => d.date), axisLabel: { rotate: 45 } },
     yAxis: { type: 'value', minInterval: 1 },
-    series: [{ type: 'bar', data: props.chatData.map(d => d.count), itemStyle: { color: '#67c23a' } }]
+    series: [{ type: 'bar', data: props.chatData.map(d => d.count), itemStyle: { color: cssVar('--color-success') || '#67c23a' } }]
   })
 }
 

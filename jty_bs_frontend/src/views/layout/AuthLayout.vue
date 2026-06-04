@@ -20,7 +20,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--color-auth-gradient-start) 0%, var(--color-auth-gradient-end) 100%);
 }
 .auth-card {
   width: 440px;
@@ -28,7 +28,7 @@
   background: var(--color-white);
   border-radius: var(--radius-lg);
   padding: 40px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 20px 60px var(--color-shadow);
 }
 @media (max-width: 480px) {
   .auth-card { padding: 24px; }

@@ -100,6 +100,11 @@ const renderedContent = computed(() => {
   gap: 12px;
   padding: 16px 24px;
   max-width: 85%;
+  animation: slide-up 0.3s ease-out;
+}
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 .chat-bubble.user {
   flex-direction: row-reverse;

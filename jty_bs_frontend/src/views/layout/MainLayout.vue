@@ -137,7 +137,7 @@ async function handleLogout() {
     background: var(--color-white);
     flex-direction: column;
     border-bottom: 1px solid var(--color-border);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    box-shadow: 0 4px 12px var(--color-shadow);
     z-index: 100;
   }
   .header-right.mobile-open .el-menu { display: flex; }

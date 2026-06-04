@@ -26,6 +26,8 @@
   --color-error-border: #fde2e2;
   --color-code-bg: rgba(0, 0, 0, 0.06);
   --color-scrollbar: #c0c4cc;
+  --color-auth-gradient-start: #667eea;
+  --color-auth-gradient-end: #764ba2;
   --spacing-sm: 8px;
   --spacing-md: 16px;
   --spacing-lg: 24px;
@@ -59,6 +61,8 @@
   --color-error-border: #5a3030;
   --color-code-bg: rgba(255, 255, 255, 0.08);
   --color-scrollbar: #4a4a60;
+  --color-auth-gradient-start: #3a3a6a;
+  --color-auth-gradient-end: #4a3060;
 }
 
 /* ---- Reset & Base ---- */

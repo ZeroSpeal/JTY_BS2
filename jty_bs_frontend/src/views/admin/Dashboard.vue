@@ -4,9 +4,9 @@
 
     <!-- Stats Cards Row -->
     <div class="stats-row" v-if="!loading">
-      <StatsCard :icon="UserFilled" label="注册用户总数" :value="totalUsers" color="#409eff" />
-      <StatsCard :icon="ChatDotRound" label="总对话数" :value="totalChats" color="#67c23a" />
-      <StatsCard :icon="Document" label="知识库文档" :value="totalDocs" color="#e6a23c" />
+      <StatsCard :icon="UserFilled" label="注册用户总数" :value="totalUsers" color="var(--color-primary)" />
+      <StatsCard :icon="ChatDotRound" label="总对话数" :value="totalChats" color="var(--color-success)" />
+      <StatsCard :icon="Document" label="知识库文档" :value="totalDocs" color="var(--color-warning)" />
     </div>
     <!-- Stats skeleton -->
     <div class="stats-row" v-else>

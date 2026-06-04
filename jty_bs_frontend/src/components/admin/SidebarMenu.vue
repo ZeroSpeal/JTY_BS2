@@ -2,9 +2,9 @@
   <el-menu
     :default-active="activeMenu"
     :collapse="collapsed"
-    background-color="#304156"
-    text-color="#bfcbd9"
-    active-text-color="#409eff"
+    background-color="var(--color-sidebar)"
+    text-color="var(--color-sidebar-text)"
+    active-text-color="var(--color-primary)"
     router
   >
     <el-menu-item index="/admin/dashboard">

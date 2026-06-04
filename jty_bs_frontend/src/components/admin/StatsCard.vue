@@ -17,13 +17,13 @@ defineProps({
   icon: { type: Object, required: true },
   label: { type: String, required: true },
   value: { type: [Number, String], default: 0 },
-  color: { type: String, default: '#409eff' }
+  color: { type: String, default: 'var(--color-primary)' }
 })
 </script>
 
 <style scoped>
 .stats-card { margin-bottom: 0; transition: transform var(--transition-fast), box-shadow var(--transition-fast); }
-.stats-card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
+.stats-card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px var(--color-shadow); }
 .stats-body { display: flex; align-items: center; gap: 16px; }
 .stats-icon {
   width: 56px; height: 56px;

@@ -30,10 +30,13 @@
         v-model="localMessage"
         type="textarea"
         :rows="2"
-        placeholder="输入你的问题... (Enter 发送, Shift+Enter 换行)"
+        placeholder="输入问题，Enter 发送，Shift+Enter 换行，Ctrl+Enter 也发送"
         resize="none"
         :disabled="disabled"
+        :maxlength="4000"
+        show-word-limit
         @keydown.enter.exact="send"
+        @keydown.ctrl.enter="send"
       />
       <el-button
         v-if="disabled"
@@ -105,6 +108,11 @@ function send() {
 }
 .input-row :deep(.el-textarea__inner) {
   font-size: 14px;
+  line-height: 1.6;
+}
+.input-row :deep(.el-input__count) {
+  bottom: 2px;
+  right: 8px;
 }
 .send-btn {
   height: 40px;

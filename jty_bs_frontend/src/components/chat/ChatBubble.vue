@@ -11,18 +11,24 @@
       </div>
       <div class="bubble-content" :class="{ streaming: streaming }" v-html="renderedContent"></div>
       <span v-if="streaming" class="streaming-cursor">▌</span>
-      <!-- Bookmark button (only shown on AI replies) -->
+      <!-- Action buttons (AI replies only) -->
       <div v-if="role === 'assistant' && !isError" class="bubble-actions">
+        <el-button link type="primary" size="small" @click="handleCopy">
+          <el-icon><component :is="copied ? 'Document' : 'Document'" /></el-icon>
+          {{ copied ? '已复制' : '复制' }}
+        </el-button>
         <el-button link type="primary" size="small" @click="$emit('bookmark', recordId)">
           <el-icon><Star /></el-icon> 收藏
         </el-button>
+        <span v-if="tokens" class="token-badge">{{ tokens }} tokens</span>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import { ElMessage } from 'element-plus'
 import { marked } from 'marked'
 import hljs from 'highlight.js'
 import { formatDateTime } from '@/utils/format'
@@ -52,10 +58,30 @@ const props = defineProps({
   createTime: { type: String, default: '' },
   recordId: { type: Number, default: null },
   isError: { type: Boolean, default: false },
-  streaming: { type: Boolean, default: false }
+  streaming: { type: Boolean, default: false },
+  tokens: { type: Number, default: null }
 })
 
 defineEmits(['bookmark'])
+
+const copied = ref(false)
+
+async function handleCopy() {
+  try {
+    await navigator.clipboard.writeText(props.content)
+    copied.value = true
+    setTimeout(() => copied.value = false, 2000)
+  } catch {
+    // Fallback: select and copy
+    const textarea = document.createElement('textarea')
+    textarea.value = props.content
+    document.body.appendChild(textarea)
+    textarea.select()
+    document.execCommand('copy')
+    document.body.removeChild(textarea)
+    ElMessage.success('已复制')
+  }
+}
 
 const assistantAvatar = 'https://img.alicdn.com/imgextra/i1/O1CN01WvHpst1kZxVmNnHnu_!!6000000004697-2-tps-200-200.png'
 
@@ -141,5 +167,15 @@ const renderedContent = computed(() => {
 .bubble-content.streaming {
   display: inline;
 }
-.bubble-actions { margin-top: 6px; }
+.bubble-actions {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.token-badge {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  margin-left: 8px;
+}
 </style>

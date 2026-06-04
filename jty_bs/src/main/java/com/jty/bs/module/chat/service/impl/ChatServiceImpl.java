@@ -41,6 +41,9 @@ public class ChatServiceImpl implements ChatService {
     @Resource
     private DeepSeekClient deepSeekClient;
 
+    @Resource
+    private PromptBuilder promptBuilder;
+
     /** Placeholder — will be replaced by KnowledgeService in Phase 4 */
     @Resource(name = "knowledgeServiceProxy")
     private KnowledgeContextProvider knowledgeProvider;
@@ -125,8 +128,8 @@ public class ChatServiceImpl implements ChatService {
         // Step 3: Fetch conversation history for multi-turn context
         List<AiMessage> history = loadHistory(session.getId());
 
-        // Step 4: Build prompt with history and call DeepSeek
-        List<AiMessage> messages = PromptBuilder.build(
+        // Step 3: Build prompt with history and call DeepSeek
+        List<AiMessage> messages = promptBuilder.build(
                 dto.getQuestion(), knowledgeContext, dto.getRoleType(), history);
 
         String answer;
@@ -190,7 +193,7 @@ public class ChatServiceImpl implements ChatService {
 
         // Step 3: Build prompt with history
         List<AiMessage> history = loadHistory(session.getId());
-        List<AiMessage> messages = PromptBuilder.build(
+        List<AiMessage> messages = promptBuilder.build(
                 dto.getQuestion(), knowledgeContext, dto.getRoleType(), history);
 
         // Step 4: Call AI with streaming — accumulate full answer

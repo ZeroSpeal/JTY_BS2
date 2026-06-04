@@ -52,4 +52,21 @@ public class SettingsController {
         }
         return Result.ok("API配置已更新，立即生效");
     }
+
+    /** Get all custom system prompts */
+    @GetMapping("/prompts")
+    public Result<Map<String, String>> getPrompts() {
+        return Result.success(apiConfigService.getAllPrompts());
+    }
+
+    /** Update custom system prompts */
+    @PutMapping("/prompts")
+    public Result<Void> updatePrompts(@RequestBody Map<String, String> prompts) {
+        prompts.forEach((role, text) -> {
+            if (text != null && !text.isBlank()) {
+                apiConfigService.updateConfig("prompt." + role, text.trim());
+            }
+        });
+        return Result.ok("Prompt已更新，立即生效");
+    }
 }

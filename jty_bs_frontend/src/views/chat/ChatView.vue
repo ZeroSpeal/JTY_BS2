@@ -8,6 +8,7 @@
       @select="handleSelectSession"
       @new="handleNewSession"
       @updated="handleSessionsUpdated"
+      @export="handleExport"
     />
 
     <!-- Chat Area (right) -->
@@ -96,6 +97,29 @@ function handleStop() {
 
 function handleRegenerate() {
   chatStore.regenerate()
+}
+
+async function handleExport(sessionId) {
+  try {
+    const token = localStorage.getItem('token') || ''
+    const baseURL = import.meta.env.VITE_API_BASE || ''
+    const response = await fetch(`${baseURL}/api/chat/sessions/${sessionId}/export`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    })
+    if (!response.ok) throw new Error('Export failed')
+    const blob = await response.blob()
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `conversation_${sessionId}.md`
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+    ElMessage.success('导出成功')
+  } catch {
+    ElMessage.error('导出失败')
+  }
 }
 
 async function handleBookmark(recordId) {

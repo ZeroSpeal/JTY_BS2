@@ -12,3 +12,13 @@ export function getApiConfig() {
 export function updateApiConfig(data) {
   return request.put('/api/settings/api-config', data)
 }
+
+/** Get custom system prompts */
+export function getPrompts() {
+  return request.get('/api/settings/prompts')
+}
+
+/** Update custom system prompts */
+export function updatePrompts(data) {
+  return request.put('/api/settings/prompts', data)
+}

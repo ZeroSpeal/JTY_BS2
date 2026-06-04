@@ -1,16 +1,26 @@
 <template>
   <div class="session-sidebar">
-    <!-- New Chat button -->
+    <!-- New Chat + Search -->
     <div class="sidebar-header">
       <el-button type="primary" :icon="Plus" size="small" block @click="handleNewSession">
         新建对话
       </el-button>
+      <el-input
+        v-if="sessions.length > 0"
+        v-model="search"
+        placeholder="搜索会话..."
+        size="small"
+        clearable
+        class="session-search"
+      >
+        <template #prefix><el-icon><Search /></el-icon></template>
+      </el-input>
     </div>
 
     <!-- Session list -->
     <div class="session-list" v-loading="loading" role="listbox" aria-label="会话列表">
       <div
-        v-for="session in sessions"
+        v-for="session in filteredSessions"
         :key="session.id"
         class="session-item"
         :class="{ active: session.id === activeId }"
@@ -26,6 +36,7 @@
           <template #dropdown>
             <el-dropdown-menu>
               <el-dropdown-item command="rename">重命名</el-dropdown-item>
+              <el-dropdown-item command="export">📥 导出</el-dropdown-item>
               <el-dropdown-item command="delete" divided>删除</el-dropdown-item>
             </el-dropdown-menu>
           </template>
@@ -37,7 +48,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { ElMessageBox } from 'element-plus'
 import { deleteSession, renameSession } from '@/api/chat'
 
@@ -47,7 +58,15 @@ const props = defineProps({
   loading: { type: Boolean, default: false }
 })
 
-const emit = defineEmits(['select', 'new', 'updated'])
+const emit = defineEmits(['select', 'new', 'updated', 'export'])
+
+const search = ref('')
+
+const filteredSessions = computed(() => {
+  if (!search.value) return props.sessions
+  const q = search.value.toLowerCase()
+  return props.sessions.filter(s => s.title.toLowerCase().includes(q))
+})
 
 async function handleNewSession() {
   try {
@@ -77,6 +96,8 @@ async function handleCommand(cmd, session) {
       await deleteSession(session.id)
       emit('updated')
     } catch { /* cancelled */ }
+  } else if (cmd === 'export') {
+    emit('export', session.id)
   }
 }
 </script>
@@ -90,7 +111,8 @@ async function handleCommand(cmd, session) {
   display: flex;
   flex-direction: column;
 }
-.sidebar-header { padding: 12px; }
+.sidebar-header { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.session-search { margin-top: 0; }
 .session-list { flex: 1; overflow-y: auto; padding: 0 8px; }
 .session-item {
   display: flex;

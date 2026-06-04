@@ -5,14 +5,19 @@ import com.jty.bs.module.chat.dto.*;
 import com.jty.bs.module.chat.service.ChatService;
 import com.jty.bs.security.LoginUser;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.stream.Collectors;
 
 /**
  * Chat Controller — all endpoints require JWT authentication.
@@ -74,6 +79,30 @@ public class ChatController {
         Long userId = LoginUser.get().getUserId();
         List<ChatRecordDTO> records = chatService.getRecords(sessionId, userId);
         return Result.success(records);
+    }
+
+    /** Export a session as a downloadable Markdown file */
+    @GetMapping("/sessions/{id}/export")
+    public ResponseEntity<byte[]> exportSession(@PathVariable Long id) {
+        Long userId = LoginUser.get().getUserId();
+        List<ChatRecordDTO> records = chatService.getRecords(id, userId);
+
+        String title = "Conversation #" + id;
+        StringBuilder md = new StringBuilder();
+        md.append("# ").append(title).append("\n\n");
+        md.append("> Exported at ").append(java.time.LocalDateTime.now()).append("\n\n---\n\n");
+
+        for (ChatRecordDTO r : records) {
+            md.append("### You\n\n").append(r.getQuestion()).append("\n\n");
+            md.append("### AI\n\n").append(r.getAnswer()).append("\n\n---\n\n");
+        }
+
+        byte[] bytes = md.toString().getBytes(StandardCharsets.UTF_8);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+        headers.setContentDispositionFormData("attachment", "conversation_" + id + ".md");
+
+        return ResponseEntity.ok().headers(headers).body(bytes);
     }
 
     /**

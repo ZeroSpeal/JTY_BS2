@@ -116,35 +116,47 @@ public class DeepSeekClient {
         ObjectMapper mapper = new ObjectMapper();
 
         restTemplate.execute(apiUrl, HttpMethod.POST, requestCallback -> {
-            requestCallback.getBody().write(mapper.writeValueAsBytes(request));
             requestCallback.getHeaders().putAll(headers);
+            requestCallback.getBody().write(mapper.writeValueAsBytes(request));
         }, (ResponseExtractor<Void>) response -> {
             try (BufferedReader reader = new BufferedReader(
                     new InputStreamReader(response.getBody(), StandardCharsets.UTF_8))) {
                 String line;
                 StringBuilder fullAnswer = new StringBuilder();
+                int lineCount = 0;
 
                 while ((line = reader.readLine()) != null) {
-                    if (line.startsWith("data: ")) {
-                        String data = line.substring(6).trim();
+                    lineCount++;
+                    // Log first 5 lines to debug SSE format
+                    if (lineCount <= 5) {
+                        log.info("SSE line {}: {}", lineCount, line);
+                    }
+                    if (line.startsWith("data:")) {
+                        String data = line.substring(5).trim();
+                        // Remove leading space if present
+                        if (data.startsWith(" ")) data = data.substring(1);
                         if ("[DONE]".equals(data)) {
                             break;
                         }
                         try {
                             AiStreamChunkDTO chunk = mapper.readValue(data, AiStreamChunkDTO.class);
                             String content = chunk.getDeltaContent();
-                            if (content != null) {
+                            if (content != null && !content.isEmpty()) {
                                 fullAnswer.append(content);
                                 onChunk.accept(content);
+                            } else if (content != null && content.isEmpty()) {
+                                // First chunk often has empty content (role announcement)
+                            } else {
+                                log.info("No delta content in chunk");
                             }
                         } catch (Exception e) {
-                            // Skip malformed JSON chunks
-                            log.debug("Skipping unparseable chunk: {}", data);
+                            log.warn("Failed to parse chunk ({}): {}", e.getMessage(),
+                                    data.substring(0, Math.min(100, data.length())));
                         }
                     }
                 }
 
-                log.info("Stream complete: {} chars received", fullAnswer.length());
+                log.info("Stream complete: {} lines read, {} chars received", lineCount, fullAnswer.length());
             }
             return null;
         });

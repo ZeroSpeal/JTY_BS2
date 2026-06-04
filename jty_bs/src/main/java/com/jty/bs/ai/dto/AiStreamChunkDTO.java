@@ -1,5 +1,6 @@
 package com.jty.bs.ai.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
@@ -10,6 +11,7 @@ import java.util.List;
  * Each chunk contains a delta (partial content) in choices[0].delta.content.
  */
 @Data
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class AiStreamChunkDTO {
 
     private String id;
@@ -19,6 +21,7 @@ public class AiStreamChunkDTO {
     private List<Choice> choices;
 
     @Data
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public static class Choice {
         private Integer index;
         private Delta delta;

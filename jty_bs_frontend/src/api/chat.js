@@ -107,3 +107,14 @@ export function askQuestionStream(data, onChunk) {
 export function getRecords(sessionId) {
   return request.get(`/api/chat/records/${sessionId}`)
 }
+
+/** Create a share link for a session */
+export function shareSession(sessionId) {
+  return request.post(`/api/chat/sessions/${sessionId}/share`)
+}
+
+/** Fetch a shared conversation (public, no auth) */
+export function getSharedConversation(token) {
+  const baseURL = import.meta.env.VITE_API_BASE || ''
+  return fetch(`${baseURL}/api/share/${token}`).then(r => r.json())
+}

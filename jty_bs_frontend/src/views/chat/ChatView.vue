@@ -9,6 +9,7 @@
       @new="handleNewSession"
       @updated="handleSessionsUpdated"
       @export="handleExport"
+      @share="handleShare"
     />
 
     <!-- Chat Area (right) -->
@@ -48,12 +49,16 @@
 import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useChatStore } from '@/stores/chat'
+import { useAppStore } from '@/stores/app'
 import { addCollect } from '@/api/collect'
+import { shareSession } from '@/api/chat'
+import { useShortcuts } from '@/composables/useShortcuts'
 import SessionSidebar from '@/components/chat/SessionSidebar.vue'
 import MessageList from '@/components/chat/MessageList.vue'
 import ChatInput from '@/components/chat/ChatInput.vue'
 
 const chatStore = useChatStore()
+const appStore = useAppStore()
 const sessionsLoading = ref(false)
 const knowledgeMode = ref(false)
 const roleType = ref('default')
@@ -122,6 +127,13 @@ async function handleExport(sessionId) {
   }
 }
 
+// Keyboard shortcuts
+useShortcuts({
+  onNewChat: () => handleNewSession('New Chat'),
+  onToggleDark: () => appStore.toggleDark(),
+  onEscape: () => { if (chatStore.loading) chatStore.stopGeneration() }
+})
+
 async function handleBookmark(recordId) {
   if (!recordId) return
   try {
@@ -129,6 +141,17 @@ async function handleBookmark(recordId) {
     ElMessage.success('已收藏')
   } catch {
     ElMessage.error('收藏失败')
+  }
+}
+
+async function handleShare(sessionId) {
+  try {
+    const res = await shareSession(sessionId)
+    const fullUrl = window.location.origin + res.data.shareUrl
+    await navigator.clipboard.writeText(fullUrl)
+    ElMessage.success('分享链接已复制到剪贴板')
+  } catch {
+    ElMessage.error('分享失败')
   }
 }
 </script>

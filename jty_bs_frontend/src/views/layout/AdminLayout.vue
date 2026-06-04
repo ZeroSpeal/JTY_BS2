@@ -22,6 +22,9 @@
           <el-dropdown @command="handleCommand">
             <span class="admin-user">{{ userStore.userInfo?.username }}</span>
             <template #dropdown>
+              <el-dropdown-item command="theme">
+                {{ appStore.darkMode ? '☀️ 切换亮色' : '🌙 切换暗色' }}
+              </el-dropdown-item>
               <el-dropdown-item command="settings">⚙️ API设置</el-dropdown-item>
               <el-dropdown-item command="logout" divided>退出登录</el-dropdown-item>
             </template>
@@ -64,7 +67,9 @@ const toggleSidebar = () => appStore.toggleSidebar()
 const currentTitle = computed(() => route.meta.title || '')
 
 function handleCommand(cmd) {
-  if (cmd === 'settings') {
+  if (cmd === 'theme') {
+    appStore.toggleDark()
+  } else if (cmd === 'settings') {
     settingsDialogRef.value.show()
   } else if (cmd === 'logout') {
     handleLogout()

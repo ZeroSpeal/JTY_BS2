@@ -2,8 +2,9 @@
    Global Styles — Intelligent Knowledge Base Q&A System
    ============================================================ */
 
-/* ---- Design Tokens ---- */
-:root {
+/* ---- Design Tokens (Light Theme) ---- */
+:root,
+[data-theme='light'] {
   --color-primary: #409eff;
   --color-primary-light: #66b1ff;
   --color-text: #303133;
@@ -23,6 +24,8 @@
   --color-shadow: rgba(0, 0, 0, 0.06);
   --color-error-bg: #fef0f0;
   --color-error-border: #fde2e2;
+  --color-code-bg: rgba(0, 0, 0, 0.06);
+  --color-scrollbar: #c0c4cc;
   --spacing-sm: 8px;
   --spacing-md: 16px;
   --spacing-lg: 24px;
@@ -31,6 +34,31 @@
   --radius-lg: 12px;
   --transition-fast: 0.15s;
   --transition-normal: 0.3s;
+}
+
+/* ---- Design Tokens (Dark Theme) ---- */
+[data-theme='dark'] {
+  --color-primary: #409eff;
+  --color-primary-light: #66b1ff;
+  --color-text: #e5eaf3;
+  --color-text-secondary: #a3a6ad;
+  --color-text-muted: #84878c;
+  --color-bg: #1a1a2e;
+  --color-bg-light: #222239;
+  --color-bg-hover: #2a2a45;
+  --color-bg-active: #33335c;
+  --color-sidebar: #16163a;
+  --color-sidebar-text: #a3a6ad;
+  --color-success: #67c23a;
+  --color-warning: #e6a23c;
+  --color-danger: #f56c6c;
+  --color-border: #43435c;
+  --color-white: #2a2a40;
+  --color-shadow: rgba(0, 0, 0, 0.3);
+  --color-error-bg: #3a2020;
+  --color-error-border: #5a3030;
+  --color-code-bg: rgba(255, 255, 255, 0.08);
+  --color-scrollbar: #4a4a60;
 }
 
 /* ---- Reset & Base ---- */
@@ -64,7 +92,7 @@ a:hover {
   height: 6px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #c0c4cc;
+  background: var(--color-scrollbar);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
@@ -193,4 +221,95 @@ a:hover {
 /* Full-width utility */
 .w-full {
   width: 100%;
+}
+
+/* ---- Dark Mode Overrides ---- */
+[data-theme='dark'] {
+  /* Scrollbar track */
+  scrollbar-color: var(--color-scrollbar) var(--color-bg);
+}
+
+/* Code blocks — override highlight.js light theme in dark mode */
+[data-theme='dark'] .hljs {
+  background: #1e1e2e !important;
+  color: #cdd6f4 !important;
+}
+
+[data-theme='dark'] .el-dialog {
+  --el-dialog-bg-color: var(--color-white);
+}
+
+[data-theme='dark'] .el-input__wrapper {
+  background: var(--color-bg);
+}
+
+[data-theme='dark'] .el-textarea__inner {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+[data-theme='dark'] .el-select .el-input__wrapper {
+  background: var(--color-bg);
+}
+
+[data-theme='dark'] .el-table {
+  --el-table-bg-color: var(--color-white);
+  --el-table-tr-bg-color: var(--color-white);
+  --el-table-header-bg-color: var(--color-bg-light);
+  --el-table-row-hover-bg-color: var(--color-bg-hover);
+  --el-table-border-color: var(--color-border);
+  --el-table-text-color: var(--color-text);
+  --el-table-header-text-color: var(--color-text);
+}
+
+[data-theme='dark'] .el-pagination {
+  --el-pagination-bg-color: var(--color-white);
+  --el-pagination-text-color: var(--color-text);
+}
+
+[data-theme='dark'] .el-dropdown-menu {
+  background: var(--color-white);
+}
+
+[data-theme='dark'] .el-popper.is-light {
+  background: var(--color-white);
+  border-color: var(--color-border);
+}
+
+[data-theme='dark'] .el-menu--horizontal {
+  background: transparent;
+}
+
+[data-theme='dark'] .el-menu--horizontal > .el-menu-item {
+  color: var(--color-text) !important;
+  border-bottom-color: transparent !important;
+}
+
+[data-theme='dark'] .el-menu--horizontal > .el-menu-item.is-active {
+  border-bottom-color: var(--color-primary) !important;
+  color: var(--color-primary) !important;
+}
+
+[data-theme='dark'] .el-empty__description {
+  color: var(--color-text-secondary);
+}
+
+[data-theme='dark'] .el-tabs__item {
+  color: var(--color-text-secondary);
+}
+
+[data-theme='dark'] .el-tabs__item.is-active {
+  color: var(--color-primary);
+}
+
+[data-theme='dark'] .el-breadcrumb__item .el-breadcrumb__inner {
+  color: var(--color-text-secondary);
+}
+
+[data-theme='dark'] .el-breadcrumb__item:last-child .el-breadcrumb__inner {
+  color: var(--color-text);
+}
+
+[data-theme='dark'] .el-skeleton__item {
+  background: var(--color-bg-hover);
 }

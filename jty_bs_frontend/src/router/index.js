@@ -66,6 +66,13 @@ const routes = [
     ]
   },
 
+  // ---- Public share view (no auth) ----
+  {
+    path: '/share/:token',
+    name: 'Share',
+    component: () => import('@/views/share/ShareView.vue')
+  },
+
   // ---- Catch-all redirect ----
   { path: '/:pathMatch(.*)*', redirect: '/chat' }
 ]

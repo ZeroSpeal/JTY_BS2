@@ -81,3 +81,17 @@ CREATE TABLE IF NOT EXISTS system_config (
     update_time TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE UNIQUE INDEX IF NOT EXISTS uk_config_key ON system_config (config_key);
+
+-- 7. 对话分享表
+CREATE TABLE IF NOT EXISTS chat_share (
+    id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+    session_id  BIGINT       NOT NULL,
+    user_id     BIGINT       NOT NULL,
+    token       VARCHAR(64)  NOT NULL,
+    expire_time TIMESTAMP,
+    deleted     INT          NOT NULL DEFAULT 0,
+    create_time TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    update_time TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uk_share_token ON chat_share (token);
+CREATE INDEX IF NOT EXISTS idx_share_session ON chat_share (session_id);

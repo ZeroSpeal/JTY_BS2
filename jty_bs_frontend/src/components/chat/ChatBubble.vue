@@ -142,7 +142,7 @@ const renderedContent = computed(() => {
 .bubble-content :deep(code) {
   font-family: 'Consolas', 'Monaco', monospace;
   font-size: 13px;
-  background: rgba(0,0,0,0.06);
+  background: var(--color-code-bg);
   padding: 2px 6px;
   border-radius: 3px;
 }

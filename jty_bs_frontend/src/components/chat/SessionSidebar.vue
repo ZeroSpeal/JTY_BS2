@@ -36,6 +36,7 @@
           <template #dropdown>
             <el-dropdown-menu>
               <el-dropdown-item command="rename">重命名</el-dropdown-item>
+              <el-dropdown-item command="share">🔗 分享</el-dropdown-item>
               <el-dropdown-item command="export">📥 导出</el-dropdown-item>
               <el-dropdown-item command="delete" divided>删除</el-dropdown-item>
             </el-dropdown-menu>
@@ -58,7 +59,7 @@ const props = defineProps({
   loading: { type: Boolean, default: false }
 })
 
-const emit = defineEmits(['select', 'new', 'updated', 'export'])
+const emit = defineEmits(['select', 'new', 'updated', 'export', 'share'])
 
 const search = ref('')
 
@@ -98,6 +99,8 @@ async function handleCommand(cmd, session) {
     } catch { /* cancelled */ }
   } else if (cmd === 'export') {
     emit('export', session.id)
+  } else if (cmd === 'share') {
+    emit('share', session.id)
   }
 }
 </script>

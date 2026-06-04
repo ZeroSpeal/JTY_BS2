@@ -2,6 +2,10 @@ package com.jty.bs.module.chat.controller;
 
 import com.jty.bs.common.Result;
 import com.jty.bs.module.chat.dto.*;
+import com.jty.bs.module.chat.entity.ChatSession;
+import com.jty.bs.module.chat.entity.ChatShare;
+import com.jty.bs.module.chat.mapper.ChatSessionMapper;
+import com.jty.bs.module.chat.mapper.ChatShareMapper;
 import com.jty.bs.module.chat.service.ChatService;
 import com.jty.bs.security.LoginUser;
 import lombok.extern.slf4j.Slf4j;
@@ -14,10 +18,11 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import javax.annotation.Resource;
 import javax.validation.Valid;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.stream.Collectors;
 
 /**
  * Chat Controller — all endpoints require JWT authentication.
@@ -30,6 +35,12 @@ public class ChatController {
 
     @Resource
     private ChatService chatService;
+
+    @Resource
+    private ChatShareMapper shareMapper;
+
+    @Resource
+    private ChatSessionMapper sessionMapper;
 
     private final ExecutorService executor = Executors.newCachedThreadPool();
 
@@ -144,5 +155,33 @@ public class ChatController {
         });
 
         return emitter;
+    }
+
+    /** Create a share link for a session */
+    @PostMapping("/sessions/{id}/share")
+    public Result<ShareDTO> shareSession(@PathVariable Long id) {
+        Long userId = LoginUser.get().getUserId();
+
+        // Verify session belongs to user
+        ChatSession session = sessionMapper.selectById(id);
+        if (session == null || !session.getUserId().equals(userId)) {
+            return Result.error(404, "会话不存在");
+        }
+
+        // Generate unique token
+        String token = UUID.randomUUID().toString().replace("-", "");
+
+        ChatShare share = new ChatShare();
+        share.setSessionId(id);
+        share.setUserId(userId);
+        share.setToken(token);
+        // Expires in 7 days by default
+        share.setExpireTime(LocalDateTime.now().plusDays(7));
+        shareMapper.insert(share);
+
+        ShareDTO dto = new ShareDTO();
+        dto.setToken(token);
+        dto.setShareUrl("/share/" + token);
+        return Result.success(dto);
     }
 }

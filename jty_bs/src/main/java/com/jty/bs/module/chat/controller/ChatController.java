@@ -1,0 +1,71 @@
+package com.jty.bs.module.chat.controller;
+
+import com.jty.bs.common.Result;
+import com.jty.bs.module.chat.dto.*;
+import com.jty.bs.module.chat.service.ChatService;
+import com.jty.bs.security.LoginUser;
+import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
+import javax.validation.Valid;
+import java.util.List;
+
+/**
+ * Chat Controller — all endpoints require JWT authentication.
+ * Handles session CRUD, the core Q&A flow, and history loading.
+ */
+@RestController
+@RequestMapping("/api/chat")
+public class ChatController {
+
+    @Resource
+    private ChatService chatService;
+
+    /** List current user's sessions */
+    @GetMapping("/sessions")
+    public Result<List<SessionDTO>> listSessions() {
+        Long userId = LoginUser.get().getUserId();
+        List<SessionDTO> sessions = chatService.listSessions(userId);
+        return Result.success(sessions);
+    }
+
+    /** Create a new session */
+    @PostMapping("/sessions")
+    public Result<SessionDTO> createSession(@RequestBody SessionDTO dto) {
+        Long userId = LoginUser.get().getUserId();
+        SessionDTO session = chatService.createSession(userId, dto.getTitle());
+        return Result.success(session);
+    }
+
+    /** Rename a session */
+    @PutMapping("/sessions/{id}")
+    public Result<SessionDTO> renameSession(@PathVariable Long id, @RequestBody SessionDTO dto) {
+        Long userId = LoginUser.get().getUserId();
+        SessionDTO updated = chatService.renameSession(id, userId, dto.getTitle());
+        return Result.success(updated);
+    }
+
+    /** Delete a session and its records */
+    @DeleteMapping("/sessions/{id}")
+    public Result<Void> deleteSession(@PathVariable Long id) {
+        Long userId = LoginUser.get().getUserId();
+        chatService.deleteSession(id, userId);
+        return Result.ok("会话已删除");
+    }
+
+    /** Core Q&A endpoint: ask question → get AI reply */
+    @PostMapping("/ask")
+    public Result<ChatReplyDTO> ask(@Valid @RequestBody ChatAskDTO dto) {
+        Long userId = LoginUser.get().getUserId();
+        ChatReplyDTO reply = chatService.ask(dto, userId);
+        return Result.success(reply);
+    }
+
+    /** Load history records for a session */
+    @GetMapping("/records/{sessionId}")
+    public Result<List<ChatRecordDTO>> getRecords(@PathVariable Long sessionId) {
+        Long userId = LoginUser.get().getUserId();
+        List<ChatRecordDTO> records = chatService.getRecords(sessionId, userId);
+        return Result.success(records);
+    }
+}

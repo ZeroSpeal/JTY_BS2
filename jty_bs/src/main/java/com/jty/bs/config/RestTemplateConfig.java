@@ -1,0 +1,26 @@
+package com.jty.bs.config;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.web.client.RestTemplate;
+
+/**
+ * RestTemplate configuration for calling DeepSeek API.
+ * Configures connect and read timeouts.
+ */
+@Configuration
+public class RestTemplateConfig {
+
+    @Value("${deepseek.api.timeout:60000}")
+    private int timeout;
+
+    @Bean
+    public RestTemplate restTemplate() {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(timeout);
+        factory.setReadTimeout(timeout);
+        return new RestTemplate(factory);
+    }
+}

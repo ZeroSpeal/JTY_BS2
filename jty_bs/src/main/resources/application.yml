@@ -1,0 +1,73 @@
+# ============================================================
+# Intelligent Knowledge Base Q&A System — Application Config
+# 默认使用 H2 内嵌数据库，无需安装 MySQL
+# 切换到 MySQL：修改 spring.profiles.active=mysql
+# ============================================================
+server:
+  port: 8080
+
+spring:
+  # ---- H2 内嵌数据库（默认，零安装）----
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:file:./data/jty_bs;MODE=MySQL;AUTO_SERVER=TRUE;NON_KEYWORDS=USER
+    username: sa
+    password:
+
+  # H2 Web 控制台（浏览器访问 http://localhost:8080/h2-console 查看数据）
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  # 启动时自动执行建表 SQL
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/schema-h2.sql
+      continue-on-error: true
+
+  # ---- File Upload Limits ----
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+
+  # ---- Jackson JSON ----
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    default-property-inclusion: non_null
+
+# ---- MyBatis-Plus ----
+mybatis-plus:
+  type-aliases-package: com.jty.bs.module.*.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# ---- JWT Configuration ----
+jwt:
+  secret: ${JWT_SECRET:JtyBs@2024SecretKey!ForJwtToken#Generation}
+  expiration: 86400000   # 24 hours
+
+# ---- DeepSeek AI API Configuration ----
+deepseek:
+  api:
+    url: ${DEEPSEEK_API_URL:https://api.deepseek.com/v1/chat/completions}
+    key: ${DEEPSEEK_API_KEY:YOUR_DEEPSEEK_API_KEY}
+    model: ${DEEPSEEK_MODEL:deepseek-chat}
+    timeout: 60000
+
+# ---- Application Custom Config ----
+app:
+  knowledge:
+    max-file-size: 20971520
+    allowed-types: pdf,txt,doc,docx
+    max-content-length: 102400

@@ -1,0 +1,72 @@
+-- ============================================================
+-- H2 内嵌数据库建表脚本（应用启动时自动执行）
+-- ============================================================
+
+-- 1. 用户表
+CREATE TABLE IF NOT EXISTS user (
+    id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+    username    VARCHAR(50)  NOT NULL,
+    password    VARCHAR(255) NOT NULL,
+    nickname    VARCHAR(100),
+    email       VARCHAR(100),
+    phone       VARCHAR(20),
+    avatar      VARCHAR(500),
+    role        VARCHAR(20)  NOT NULL DEFAULT 'USER',
+    status      INT          NOT NULL DEFAULT 1,
+    deleted     INT          NOT NULL DEFAULT 0,
+    create_time TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    update_time TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uk_username ON user (username);
+
+-- 2. 会话表
+CREATE TABLE IF NOT EXISTS chat_session (
+    id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id     BIGINT       NOT NULL,
+    title       VARCHAR(200) NOT NULL DEFAULT 'New Chat',
+    deleted     INT          NOT NULL DEFAULT 0,
+    create_time TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    update_time TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_session_user ON chat_session (user_id);
+
+-- 3. 聊天记录表
+CREATE TABLE IF NOT EXISTS chat_record (
+    id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+    session_id  BIGINT       NOT NULL,
+    user_id     BIGINT       NOT NULL,
+    question    VARCHAR(10000) NOT NULL,
+    answer      VARCHAR(10000) NOT NULL,
+    deleted     INT          NOT NULL DEFAULT 0,
+    create_time TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    update_time TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_record_session ON chat_record (session_id);
+CREATE INDEX IF NOT EXISTS idx_record_user ON chat_record (user_id);
+
+-- 4. 知识库文档表
+CREATE TABLE IF NOT EXISTS knowledge_doc (
+    id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id     BIGINT       NOT NULL,
+    title       VARCHAR(200) NOT NULL,
+    content     CLOB,
+    file_type   VARCHAR(20),
+    file_name   VARCHAR(200),
+    file_size   BIGINT,
+    deleted     INT          NOT NULL DEFAULT 0,
+    create_time TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    update_time TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_doc_user ON knowledge_doc (user_id);
+
+-- 5. 收藏表
+CREATE TABLE IF NOT EXISTS collect (
+    id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id     BIGINT       NOT NULL,
+    record_id   BIGINT       NOT NULL,
+    deleted     INT          NOT NULL DEFAULT 0,
+    create_time TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    update_time TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_collect_user ON collect (user_id);
+CREATE INDEX IF NOT EXISTS idx_collect_record ON collect (record_id);

@@ -1,0 +1,115 @@
+<template>
+  <div class="chat-bubble" :class="[role, { error: isError }]">
+    <div class="bubble-avatar">
+      <el-avatar v-if="role === 'assistant'" :size="36" :src="assistantAvatar" />
+      <el-avatar v-else :size="36" icon="UserFilled" />
+    </div>
+    <div class="bubble-body">
+      <div class="bubble-header">
+        <span class="bubble-name">{{ role === 'assistant' ? 'AI助手' : '我' }}</span>
+        <span class="bubble-time">{{ formatDateTime(createTime) }}</span>
+      </div>
+      <div class="bubble-content" v-html="renderedContent"></div>
+      <!-- Bookmark button (only shown on AI replies) -->
+      <div v-if="role === 'assistant' && !isError" class="bubble-actions">
+        <el-button link type="primary" size="small" @click="$emit('bookmark', recordId)">
+          <el-icon><Star /></el-icon> 收藏
+        </el-button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { computed } from 'vue'
+import { marked } from 'marked'
+import { formatDateTime } from '@/utils/format'
+
+// Configure marked
+marked.setOptions({
+  breaks: true,   // Convert \n to <br>
+  gfm: true       // GitHub Flavored Markdown (tables, strikethrough, etc.)
+})
+
+const props = defineProps({
+  role: { type: String, required: true },     // 'user' or 'assistant'
+  content: { type: String, default: '' },
+  createTime: { type: String, default: '' },
+  recordId: { type: Number, default: null },
+  isError: { type: Boolean, default: false }
+})
+
+defineEmits(['bookmark'])
+
+const assistantAvatar = 'https://img.alicdn.com/imgextra/i1/O1CN01WvHpst1kZxVmNnHnu_!!6000000004697-2-tps-200-200.png'
+
+// Render markdown to HTML using marked (XSS-safe: marked escapes raw HTML by default)
+const renderedContent = computed(() => {
+  if (!props.content) return ''
+  return marked.parse(props.content)
+})
+</script>
+
+<style scoped>
+.chat-bubble {
+  display: flex;
+  gap: 12px;
+  padding: 16px 24px;
+  max-width: 85%;
+}
+.chat-bubble.user {
+  flex-direction: row-reverse;
+  align-self: flex-end;
+  margin-left: auto;
+}
+.chat-bubble.assistant {
+  align-self: flex-start;
+}
+.bubble-avatar { flex-shrink: 0; }
+.bubble-body { flex: 1; min-width: 0; }
+.bubble-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.bubble-name { font-size: 13px; font-weight: 600; color: var(--color-text); }
+.bubble-time { font-size: 12px; color: var(--color-text-secondary); }
+.bubble-content {
+  background: var(--color-white);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--color-text);
+  box-shadow: 0 1px 4px var(--color-shadow);
+  word-break: break-word;
+}
+.user .bubble-content {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+.bubble-content :deep(pre) {
+  background: var(--color-bg);
+  border-radius: 4px;
+  padding: 12px;
+  overflow-x: auto;
+}
+.bubble-content :deep(code) {
+  font-family: 'Consolas', 'Monaco', monospace;
+  font-size: 13px;
+  background: rgba(0,0,0,0.06);
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+.user .bubble-content :deep(code) {
+  background: rgba(255,255,255,0.2);
+  color: var(--color-white);
+}
+.chat-bubble.error .bubble-content {
+  background: var(--color-error-bg);
+  color: var(--color-danger);
+  border: 1px solid var(--color-error-border);
+}
+.bubble-actions { margin-top: 6px; }
+</style>

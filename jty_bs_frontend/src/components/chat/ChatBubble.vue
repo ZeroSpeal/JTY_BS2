@@ -9,8 +9,10 @@
         <span class="bubble-name">{{ role === 'assistant' ? 'AI助手' : '我' }}</span>
         <span class="bubble-time">{{ formatDateTime(createTime) }}</span>
       </div>
-      <div class="bubble-content" :class="{ streaming: streaming }" v-html="renderedContent"></div>
-      <span v-if="streaming" class="streaming-cursor">▌</span>
+      <div class="bubble-content">
+        <span v-html="renderedContent"></span>
+        <span v-if="streaming" class="streaming-cursor">▌</span>
+      </div>
       <!-- Action buttons (AI replies only) -->
       <div v-if="role === 'assistant' && !isError" class="bubble-actions">
         <el-button link type="primary" size="small" @click="handleCopy">
@@ -154,18 +156,14 @@ const renderedContent = computed(() => {
   border: 1px solid var(--color-error-border);
 }
 .streaming-cursor {
-  display: inline-block;
+  display: inline;
   animation: blink 1s step-end infinite;
   color: var(--color-primary);
   font-weight: bold;
-  margin-left: 2px;
 }
 @keyframes blink {
   0%, 100% { opacity: 1; }
   50% { opacity: 0; }
-}
-.bubble-content.streaming {
-  display: inline;
 }
 .bubble-actions {
   margin-top: 6px;

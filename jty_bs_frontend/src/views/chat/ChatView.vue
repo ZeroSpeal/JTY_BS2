@@ -34,6 +34,7 @@
           :knowledge-mode="knowledgeMode"
           :role-type="roleType"
           @send="handleSend"
+          @stop="handleStop"
           @toggle-knowledge="knowledgeMode = $event"
           @role-change="roleType = $event"
         />
@@ -87,6 +88,14 @@ async function handleSend(question) {
     await chatStore.newSession(question.length > 30 ? question.substring(0, 30) + '...' : question)
   }
   await chatStore.sendMessage(question, knowledgeMode.value)
+}
+
+function handleStop() {
+  chatStore.stopGeneration()
+}
+
+function handleRegenerate() {
+  chatStore.regenerate()
 }
 
 async function handleBookmark(recordId) {

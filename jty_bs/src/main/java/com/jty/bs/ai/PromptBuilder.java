@@ -7,30 +7,38 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Prompt builder — assembles system prompts with role context and
- * optional knowledge base content before sending to DeepSeek.
+ * Prompt builder — assembles system prompts with role context,
+ * conversation history, and optional knowledge base content.
  *
  * Supports role switching:
  * - "default" → general assistant
  * - "programming" → programming expert
  * - "study" → study/learning assistant
+ *
+ * Context window: includes up to {@link #MAX_HISTORY_MESSAGES} recent
+ * Q&A pairs so the AI remembers the full conversation.
  */
 public final class PromptBuilder {
+
+    /** Maximum number of historical messages to include (Q&A pairs × 2) */
+    private static final int MAX_HISTORY_MESSAGES = 40;
 
     private PromptBuilder() {}
 
     /**
-     * Build the message list for DeepSeek.
+     * Build the message list for AI API with conversation history.
      *
      * @param question         user's raw question
      * @param knowledgeContext retrieved knowledge base content (null if not using RAG)
      * @param roleType         AI role type (default/programming/study)
-     * @return list of messages ready for DeepSeekClient
+     * @param history          previous Q&A messages in this session (chronological order)
+     * @return list of messages ready for the AI client
      */
-    public static List<AiMessage> build(String question, String knowledgeContext, String roleType) {
+    public static List<AiMessage> build(String question, String knowledgeContext,
+                                         String roleType, List<AiMessage> history) {
         List<AiMessage> messages = new ArrayList<>();
 
-        // System prompt with role + knowledge context
+        // 1. System prompt with role + knowledge context
         String systemPrompt = buildSystemPrompt(roleType);
 
         if (knowledgeContext != null && !knowledgeContext.isEmpty()) {
@@ -39,6 +47,14 @@ public final class PromptBuilder {
         }
 
         messages.add(new AiMessage("system", systemPrompt));
+
+        // 2. Conversation history (last N messages only, to stay within context window)
+        if (history != null && !history.isEmpty()) {
+            int start = Math.max(0, history.size() - MAX_HISTORY_MESSAGES);
+            messages.addAll(history.subList(start, history.size()));
+        }
+
+        // 3. Current user question
         messages.add(new AiMessage("user", question));
 
         return messages;

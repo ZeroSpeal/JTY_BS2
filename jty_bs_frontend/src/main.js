@@ -14,6 +14,7 @@ import {
 import App from './App.vue'
 import router from './router'
 import './assets/styles/main.css'
+import 'highlight.js/styles/github.css'
 
 const app = createApp(App)
 

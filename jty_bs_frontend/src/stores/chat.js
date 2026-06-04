@@ -3,7 +3,7 @@
  */
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { getSessions, getRecords, createSession, askQuestion } from '@/api/chat'
+import { getSessions, getRecords, createSession, askQuestion, askQuestionStream } from '@/api/chat'
 
 export const useChatStore = defineStore('chat', () => {
   // ---- State ----
@@ -11,6 +11,7 @@ export const useChatStore = defineStore('chat', () => {
   const activeSessionId = ref(null)
   const messages = ref([])
   const loading = ref(false)
+  let streamController = null  // For aborting active stream
 
   // ---- Actions ----
 
@@ -24,7 +25,11 @@ export const useChatStore = defineStore('chat', () => {
   async function selectSession(sessionId) {
     activeSessionId.value = sessionId
     const data = await getRecords(sessionId)
-    messages.value = data || []
+    // Convert DB records to message format
+    messages.value = (data || []).flatMap(r => [
+      { id: r.id + '_q', role: 'user', content: r.question, createTime: r.createTime },
+      { id: r.id, role: 'assistant', content: r.answer, createTime: r.createTime }
+    ])
   }
 
   /** Create a new session */
@@ -36,7 +41,7 @@ export const useChatStore = defineStore('chat', () => {
     return session
   }
 
-  /** Send a question and receive AI answer */
+  /** Send a question and receive AI answer via SSE streaming */
   async function sendMessage(question, useKnowledge = false) {
     loading.value = true
     // Optimistically add user message
@@ -47,36 +52,86 @@ export const useChatStore = defineStore('chat', () => {
       createTime: new Date().toISOString()
     })
 
-    try {
-      const reply = await askQuestion({
-        sessionId: activeSessionId.value,
-        question,
-        useKnowledge
-      })
-      // Add AI reply
-      messages.value.push({
-        id: reply.recordId,
-        role: 'assistant',
-        content: reply.answer,
-        createTime: new Date().toISOString()
-      })
+    // Add an empty AI message placeholder that we'll fill in as chunks arrive
+    const aiMsgId = Date.now() + 1
+    messages.value.push({
+      id: aiMsgId,
+      role: 'assistant',
+      content: '',
+      createTime: new Date().toISOString(),
+      streaming: true
+    })
 
-      // Update session list if title changed
-      if (reply.sessionTitle) {
-        const s = sessions.value.find(s => s.id === activeSessionId.value)
-        if (s) s.title = reply.sessionTitle
+    try {
+      const { abort, promise } = askQuestionStream(
+        { sessionId: activeSessionId.value, question, useKnowledge },
+        (chunk) => {
+          // Append chunk to the streaming message
+          const msg = messages.value.find(m => m.id === aiMsgId)
+          if (msg) {
+            msg.content += chunk
+          }
+        }
+      )
+      streamController = abort
+
+      const result = await promise
+
+      // Mark streaming complete
+      const msg = messages.value.find(m => m.id === aiMsgId)
+      if (msg) {
+        msg.streaming = false
+        if (result.recordId) msg.id = result.recordId
       }
-    } catch {
-      // Error already shown by Axios interceptor
-      messages.value.push({
-        id: Date.now(),
-        role: 'assistant',
-        content: '[AI服务暂时不可用，请稍后重试]',
-        createTime: new Date().toISOString(),
-        isError: true
-      })
+
+      // Update session list if this was a new session
+      if (!activeSessionId.value || activeSessionId.value === 0) {
+        await fetchSessions()
+        const last = sessions.value[0]
+        if (last) activeSessionId.value = last.id
+      }
+    } catch (e) {
+      if (e.name === 'AbortError') {
+        // User stopped generation — keep partial content
+        const msg = messages.value.find(m => m.id === aiMsgId)
+        if (msg) {
+          msg.streaming = false
+          if (!msg.content) msg.content = '[已停止生成]'
+        }
+      } else {
+        // Real error — replace with error message
+        const msg = messages.value.find(m => m.id === aiMsgId)
+        if (msg) {
+          msg.content = '[AI服务暂时不可用，请稍后重试]'
+          msg.isError = true
+          msg.streaming = false
+        }
+      }
     } finally {
       loading.value = false
+      streamController = null
+    }
+  }
+
+  /** Stop the current streaming generation */
+  function stopGeneration() {
+    if (streamController) {
+      streamController()
+      streamController = null
+    }
+  }
+
+  /** Regenerate the last assistant response */
+  async function regenerate() {
+    // Remove last assistant message
+    const last = messages.value[messages.value.length - 1]
+    if (last && last.role === 'assistant') {
+      messages.value.pop()
+      // Re-send the last user question
+      const userMsg = messages.value[messages.value.length - 1]
+      if (userMsg && userMsg.role === 'user') {
+        await sendMessage(userMsg.content)
+      }
     }
   }
 
@@ -85,7 +140,12 @@ export const useChatStore = defineStore('chat', () => {
     activeSessionId.value = null
     messages.value = []
     loading.value = false
+    streamController = null
   }
 
-  return { sessions, activeSessionId, messages, loading, fetchSessions, selectSession, newSession, sendMessage, reset }
+  return {
+    sessions, activeSessionId, messages, loading,
+    fetchSessions, selectSession, newSession, sendMessage,
+    stopGeneration, regenerate, reset
+  }
 })

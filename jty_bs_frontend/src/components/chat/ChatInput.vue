@@ -36,9 +36,18 @@
         @keydown.enter.exact="send"
       />
       <el-button
+        v-if="disabled"
+        type="danger"
+        :icon="Promotion"
+        @click="$emit('stop')"
+        class="send-btn"
+      >
+        停止
+      </el-button>
+      <el-button
+        v-else
         type="primary"
         :icon="Promotion"
-        :loading="disabled"
         :disabled="!localMessage.trim()"
         @click="send"
         class="send-btn"
@@ -59,7 +68,7 @@ const props = defineProps({
   roleType: { type: String, default: 'default' }
 })
 
-const emit = defineEmits(['send', 'toggleKnowledge', 'roleChange'])
+const emit = defineEmits(['send', 'stop', 'toggleKnowledge', 'roleChange'])
 
 const localMessage = ref('')
 const inputRef = ref(null)

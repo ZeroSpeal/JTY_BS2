@@ -19,7 +19,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 /**
@@ -120,9 +122,12 @@ public class ChatServiceImpl implements ChatService {
             knowledgeContext = knowledgeProvider.searchRelevant(userId, dto.getQuestion());
         }
 
-        // Step 3: Build prompt and call DeepSeek
+        // Step 3: Fetch conversation history for multi-turn context
+        List<AiMessage> history = loadHistory(session.getId());
+
+        // Step 4: Build prompt with history and call DeepSeek
         List<AiMessage> messages = PromptBuilder.build(
-                dto.getQuestion(), knowledgeContext, dto.getRoleType());
+                dto.getQuestion(), knowledgeContext, dto.getRoleType(), history);
 
         String answer;
         try {
@@ -136,7 +141,7 @@ public class ChatServiceImpl implements ChatService {
             answer = "[AI服务调用失败] " + e.getMessage();
         }
 
-        // Step 4: Save Q&A record
+        // Step 5: Save Q&A record
         ChatRecord record = new ChatRecord();
         record.setSessionId(session.getId());
         record.setUserId(userId);
@@ -144,10 +149,83 @@ public class ChatServiceImpl implements ChatService {
         record.setAnswer(answer);
         recordMapper.insert(record);
 
-        // Step 5: Update session update_time
+        // Step 6: Update session update_time
         sessionMapper.updateById(session);
 
-        // Step 6: Build response
+        // Step 7: Build response
+        return ChatReplyDTO.builder()
+                .recordId(record.getId())
+                .answer(answer)
+                .sessionTitle(session.getTitle())
+                .build();
+    }
+
+    @Override
+    @Transactional
+    public ChatReplyDTO askStream(ChatAskDTO dto, Long userId, Consumer<String> onChunk) {
+        // Step 1: Get or create session (same as ask())
+        ChatSession session;
+        boolean isNewSession = (dto.getSessionId() == null || dto.getSessionId() == 0);
+
+        if (isNewSession) {
+            String title = dto.getQuestion().length() > 30
+                    ? dto.getQuestion().substring(0, 30) + "..."
+                    : dto.getQuestion();
+            session = new ChatSession();
+            session.setUserId(userId);
+            session.setTitle(title);
+            sessionMapper.insert(session);
+        } else {
+            session = sessionMapper.selectById(dto.getSessionId());
+            if (session == null || !session.getUserId().equals(userId)) {
+                throw new BusinessException(ResultCode.NOT_FOUND, "会话不存在");
+            }
+        }
+
+        // Step 2: Retrieve knowledge context
+        String knowledgeContext = null;
+        if (Boolean.TRUE.equals(dto.getUseKnowledge())) {
+            knowledgeContext = knowledgeProvider.searchRelevant(userId, dto.getQuestion());
+        }
+
+        // Step 3: Build prompt with history
+        List<AiMessage> history = loadHistory(session.getId());
+        List<AiMessage> messages = PromptBuilder.build(
+                dto.getQuestion(), knowledgeContext, dto.getRoleType(), history);
+
+        // Step 4: Call AI with streaming — accumulate full answer
+        StringBuilder fullAnswer = new StringBuilder();
+        try {
+            deepSeekClient.chatStream(messages, chunk -> {
+                fullAnswer.append(chunk);
+                onChunk.accept(chunk);
+            });
+        } catch (Exception e) {
+            log.error("AI streaming call failed: {}", e.getMessage());
+            String errorMsg = "[AI服务调用失败] " + e.getMessage();
+            fullAnswer.setLength(0);
+            fullAnswer.append(errorMsg);
+            onChunk.accept(errorMsg);
+        }
+
+        String answer = fullAnswer.toString();
+        if (answer.isEmpty()) {
+            answer = "[AI服务返回了空内容，请重试]";
+            onChunk.accept(answer);
+        }
+
+        // Step 5: Save Q&A record
+        ChatRecord record = new ChatRecord();
+        record.setSessionId(session.getId());
+        record.setUserId(userId);
+        record.setQuestion(dto.getQuestion());
+        record.setAnswer(answer);
+        recordMapper.insert(record);
+
+        // Step 6: Update session update_time
+        sessionMapper.updateById(session);
+
+        // Step 7: Build response
         return ChatReplyDTO.builder()
                 .recordId(record.getId())
                 .answer(answer)
@@ -169,6 +247,28 @@ public class ChatServiceImpl implements ChatService {
         return recordMapper.selectList(wrapper).stream()
                 .map(this::toRecordDTO)
                 .collect(Collectors.toList());
+    }
+
+    /**
+     * Load recent conversation history as AiMessage list for multi-turn context.
+     * Returns messages in chronological order: [user, assistant, user, assistant, ...]
+     */
+    private List<AiMessage> loadHistory(Long sessionId) {
+        LambdaQueryWrapper<ChatRecord> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(ChatRecord::getSessionId, sessionId)
+               .orderByAsc(ChatRecord::getCreateTime);
+        List<ChatRecord> records = recordMapper.selectList(wrapper);
+
+        List<AiMessage> history = new ArrayList<>();
+        for (ChatRecord r : records) {
+            history.add(new AiMessage("user", r.getQuestion()));
+            // Skip error messages — they pollute context
+            if (r.getAnswer() != null && !r.getAnswer().startsWith("[AI服务调用失败]")
+                    && !r.getAnswer().startsWith("[AI服务返回了空内容")) {
+                history.add(new AiMessage("assistant", r.getAnswer()));
+            }
+        }
+        return history;
     }
 
     // ---- DTO Converters ----

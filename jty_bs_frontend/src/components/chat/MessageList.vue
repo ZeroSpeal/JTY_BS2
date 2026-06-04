@@ -18,16 +18,9 @@
       :create-time="msg.createTime"
       :record-id="msg.role === 'assistant' ? msg.id : null"
       :is-error="msg.isError"
+      :streaming="msg.streaming || false"
       @bookmark="(recordId) => $emit('bookmark', recordId)"
     />
-
-    <!-- Loading indicator -->
-    <div v-if="loading" class="loading-indicator">
-      <div class="typing-dots">
-        <span></span><span></span><span></span>
-      </div>
-      <span style="font-size:13px;color:var(--color-text-secondary);margin-left:8px;">AI正在思考...</span>
-    </div>
 
     <!-- Scroll-to-bottom FAB -->
     <transition name="fade">

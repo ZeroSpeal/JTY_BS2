@@ -24,6 +24,9 @@ public interface ChatService {
     /** Core Q&A: create session if needed, call AI, save record, return reply */
     ChatReplyDTO ask(ChatAskDTO dto, Long userId);
 
+    /** Streaming Q&A: same as ask() but sends chunks via SSE callback */
+    ChatReplyDTO askStream(ChatAskDTO dto, Long userId, java.util.function.Consumer<String> onChunk);
+
     /** Load all chat records for a session */
     List<ChatRecordDTO> getRecords(Long sessionId, Long userId);
 }

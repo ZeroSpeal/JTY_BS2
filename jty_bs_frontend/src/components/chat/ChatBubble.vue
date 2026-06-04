@@ -9,7 +9,8 @@
         <span class="bubble-name">{{ role === 'assistant' ? 'AI助手' : '我' }}</span>
         <span class="bubble-time">{{ formatDateTime(createTime) }}</span>
       </div>
-      <div class="bubble-content" v-html="renderedContent"></div>
+      <div class="bubble-content" :class="{ streaming: streaming }" v-html="renderedContent"></div>
+      <span v-if="streaming" class="streaming-cursor">▌</span>
       <!-- Bookmark button (only shown on AI replies) -->
       <div v-if="role === 'assistant' && !isError" class="bubble-actions">
         <el-button link type="primary" size="small" @click="$emit('bookmark', recordId)">
@@ -23,12 +24,26 @@
 <script setup>
 import { computed } from 'vue'
 import { marked } from 'marked'
+import hljs from 'highlight.js'
 import { formatDateTime } from '@/utils/format'
 
-// Configure marked
+// Configure marked with syntax highlighting
 marked.setOptions({
   breaks: true,   // Convert \n to <br>
-  gfm: true       // GitHub Flavored Markdown (tables, strikethrough, etc.)
+  gfm: true,      // GitHub Flavored Markdown (tables, strikethrough, etc.)
+  highlight(code, lang) {
+    if (lang && hljs.getLanguage(lang)) {
+      try {
+        return hljs.highlight(code, { language: lang }).value
+      } catch { /* fall through */ }
+    }
+    // Auto-detect language if not specified
+    try {
+      return hljs.highlightAuto(code).value
+    } catch {
+      return code
+    }
+  }
 })
 
 const props = defineProps({
@@ -36,7 +51,8 @@ const props = defineProps({
   content: { type: String, default: '' },
   createTime: { type: String, default: '' },
   recordId: { type: Number, default: null },
-  isError: { type: Boolean, default: false }
+  isError: { type: Boolean, default: false },
+  streaming: { type: Boolean, default: false }
 })
 
 defineEmits(['bookmark'])
@@ -110,6 +126,20 @@ const renderedContent = computed(() => {
   background: var(--color-error-bg);
   color: var(--color-danger);
   border: 1px solid var(--color-error-border);
+}
+.streaming-cursor {
+  display: inline-block;
+  animation: blink 1s step-end infinite;
+  color: var(--color-primary);
+  font-weight: bold;
+  margin-left: 2px;
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+.bubble-content.streaming {
+  display: inline;
 }
 .bubble-actions { margin-top: 6px; }
 </style>

@@ -4,22 +4,29 @@ import com.jty.bs.common.Result;
 import com.jty.bs.module.chat.dto.*;
 import com.jty.bs.module.chat.service.ChatService;
 import com.jty.bs.security.LoginUser;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import javax.annotation.Resource;
 import javax.validation.Valid;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * Chat Controller — all endpoints require JWT authentication.
  * Handles session CRUD, the core Q&A flow, and history loading.
  */
+@Slf4j
 @RestController
 @RequestMapping("/api/chat")
 public class ChatController {
 
     @Resource
     private ChatService chatService;
+
+    private final ExecutorService executor = Executors.newCachedThreadPool();
 
     /** List current user's sessions */
     @GetMapping("/sessions")
@@ -67,5 +74,46 @@ public class ChatController {
         Long userId = LoginUser.get().getUserId();
         List<ChatRecordDTO> records = chatService.getRecords(sessionId, userId);
         return Result.success(records);
+    }
+
+    /**
+     * Streaming Q&A endpoint — returns SSE (Server-Sent Events).
+     * The AI response is streamed token-by-token to the frontend.
+     */
+    @PostMapping("/ask-stream")
+    public SseEmitter askStream(@Valid @RequestBody ChatAskDTO dto) {
+        Long userId = LoginUser.get().getUserId();
+        SseEmitter emitter = new SseEmitter(120_000L); // 2-minute timeout
+
+        executor.execute(() -> {
+            try {
+                ChatReplyDTO reply = chatService.askStream(dto, userId, chunk -> {
+                    try {
+                        emitter.send(SseEmitter.event()
+                                .name("chunk")
+                                .data(chunk));
+                    } catch (Exception e) {
+                        log.error("Failed to send SSE chunk: {}", e.getMessage());
+                    }
+                });
+
+                // Send completion event with recordId
+                emitter.send(SseEmitter.event()
+                        .name("done")
+                        .data(reply.getRecordId()));
+
+                emitter.complete();
+            } catch (Exception e) {
+                log.error("Streaming ask failed: {}", e.getMessage());
+                try {
+                    emitter.send(SseEmitter.event()
+                            .name("error")
+                            .data(e.getMessage()));
+                } catch (Exception ignored) {}
+                emitter.completeWithError(e);
+            }
+        });
+
+        return emitter;
     }
 }

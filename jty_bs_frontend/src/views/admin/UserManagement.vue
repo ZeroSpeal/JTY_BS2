@@ -1,7 +1,11 @@
 <template>
   <div class="user-management page-card">
+    <div class="page-header">
+      <h2>👥 用户管理</h2>
+      <p>管理平台注册用户，包括状态启用/禁用</p>
+    </div>
     <div class="page-toolbar">
-      <h3>用户管理</h3>
+      <h3>用户列表</h3>
       <el-input v-model="keyword" placeholder="搜索用户名/昵称" style="width:240px" clearable @clear="fetchList" @keyup.enter="fetchList">
         <template #prefix><el-icon><Search /></el-icon></template>
       </el-input>

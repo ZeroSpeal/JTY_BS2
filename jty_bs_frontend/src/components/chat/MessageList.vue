@@ -22,6 +22,16 @@
       @bookmark="(recordId) => $emit('bookmark', recordId)"
     />
 
+    <!-- AI typing indicator -->
+    <div v-if="loading" class="loading-indicator">
+      <el-avatar :size="36" src="https://img.alicdn.com/imgextra/i1/O1CN01WvHpst1kZxVmNnHnu_!!6000000004697-2-tps-200-200.png" />
+      <div class="typing-bubble">
+        <div class="typing-dots">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+    </div>
+
     <!-- Scroll-to-bottom FAB -->
     <transition name="fade">
       <button v-if="showScrollBtn" class="scroll-bottom-btn" @click="scrollToBottom" title="滚动到底部">
@@ -90,26 +100,43 @@ watch(() => props.loading, (val) => {
 }
 .loading-indicator {
   display: flex;
-  align-items: center;
-  padding: 12px 24px;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 16px 24px;
+}
+.typing-bubble {
+  background: var(--color-white);
+  border-radius: 4px 18px 18px 18px;
+  border: 1px solid var(--color-border);
+  padding: 14px 18px;
+  box-shadow: 0 2px 8px var(--color-shadow);
+}
+[data-theme='dark'] .typing-bubble {
+  background: rgba(120, 110, 200, 0.06);
+  border: 1px solid rgba(130, 110, 220, 0.2);
+  box-shadow: 0 2px 12px rgba(100, 80, 200, 0.1);
 }
 .typing-dots {
   display: flex;
-  gap: 4px;
+  gap: 5px;
+  align-items: center;
 }
 .typing-dots span {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--color-text-secondary);
+  background: var(--color-primary);
   animation: typing 1.4s infinite ease-in-out both;
+}
+[data-theme='dark'] .typing-dots span {
+  background: #7c8cf8;
 }
 .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
 .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
 .typing-dots span:nth-child(3) { animation-delay: 0s; }
 @keyframes typing {
-  0%, 80%, 100% { transform: scale(0); }
-  40% { transform: scale(1); }
+  0%, 80%, 100% { transform: scale(0.4); opacity: 0.3; }
+  40% { transform: scale(1); opacity: 1; }
 }
 .fade-enter-active, .fade-leave-active { transition: opacity 0.2s; }
 .fade-enter-from, .fade-leave-to { opacity: 0; }

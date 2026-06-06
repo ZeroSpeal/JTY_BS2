@@ -38,31 +38,31 @@
   --transition-normal: 0.3s;
 }
 
-/* ---- Design Tokens (Dark Theme) ---- */
+/* ---- Design Tokens (Dark Theme — Blue-Purple Space) ---- */
 [data-theme='dark'] {
-  --color-primary: #409eff;
-  --color-primary-light: #66b1ff;
-  --color-text: #e5eaf3;
-  --color-text-secondary: #a3a6ad;
-  --color-text-muted: #84878c;
-  --color-bg: #1a1a2e;
-  --color-bg-light: #222239;
-  --color-bg-hover: #2a2a45;
-  --color-bg-active: #33335c;
-  --color-sidebar: #16163a;
-  --color-sidebar-text: #a3a6ad;
+  --color-primary: #7c8cf8;
+  --color-primary-light: #9dabff;
+  --color-text: #e2e4f0;
+  --color-text-secondary: #9498b0;
+  --color-text-muted: #7a7e96;
+  --color-bg: #0f0f23;
+  --color-bg-light: #1a1a35;
+  --color-bg-hover: #252550;
+  --color-bg-active: #2d2d60;
+  --color-sidebar: #0b0b1e;
+  --color-sidebar-text: #9498b0;
   --color-success: #67c23a;
   --color-warning: #e6a23c;
   --color-danger: #f56c6c;
-  --color-border: #43435c;
-  --color-white: #2a2a40;
-  --color-shadow: rgba(0, 0, 0, 0.3);
-  --color-error-bg: #3a2020;
-  --color-error-border: #5a3030;
-  --color-code-bg: rgba(255, 255, 255, 0.08);
-  --color-scrollbar: #4a4a60;
-  --color-auth-gradient-start: #3a3a6a;
-  --color-auth-gradient-end: #4a3060;
+  --color-border: #3a3a60;
+  --color-white: #1e1e3a;
+  --color-shadow: rgba(80, 60, 160, 0.25);
+  --color-error-bg: #2d1520;
+  --color-error-border: #5a3040;
+  --color-code-bg: rgba(120, 100, 200, 0.15);
+  --color-scrollbar: #3a3a60;
+  --color-auth-gradient-start: #2d2d60;
+  --color-auth-gradient-end: #352550;
 }
 
 /* ---- Reset & Base ---- */
@@ -206,7 +206,7 @@ a:hover {
   border-radius: 50%;
   background: var(--color-white);
   border: 1px solid var(--color-border);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 8px var(--color-shadow);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -235,12 +235,17 @@ a:hover {
 
 /* Code blocks — override highlight.js light theme in dark mode */
 [data-theme='dark'] .hljs {
-  background: #1e1e2e !important;
+  background: #151530 !important;
   color: #cdd6f4 !important;
 }
 
 [data-theme='dark'] .el-dialog {
   --el-dialog-bg-color: var(--color-white);
+}
+
+/* Fix: Element Plus fills use white bg by default — override for dark mode */
+[data-theme='dark'] {
+  --el-fill-color-blank: var(--color-white);
 }
 
 [data-theme='dark'] .el-input__wrapper {
@@ -250,6 +255,11 @@ a:hover {
 [data-theme='dark'] .el-textarea__inner {
   background: var(--color-bg);
   color: var(--color-text);
+}
+
+[data-theme='dark'] .el-textarea .el-input__count {
+  color: var(--color-text-secondary);
+  background: var(--color-bg);
 }
 
 [data-theme='dark'] .el-select .el-input__wrapper {

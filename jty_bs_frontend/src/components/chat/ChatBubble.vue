@@ -125,18 +125,33 @@ const renderedContent = computed(() => {
 .bubble-name { font-size: 13px; font-weight: 600; color: var(--color-text); }
 .bubble-time { font-size: 12px; color: var(--color-text-secondary); }
 .bubble-content {
-  background: var(--color-white);
-  border-radius: var(--radius-md);
   padding: 12px 16px;
   font-size: 14px;
   line-height: 1.7;
   color: var(--color-text);
-  box-shadow: 0 1px 4px var(--color-shadow);
   word-break: break-word;
 }
+/* ---- User bubble: blue-purple gradient capsule ---- */
 .user .bubble-content {
-  background: var(--color-primary);
-  color: var(--color-white);
+  background: linear-gradient(135deg, #4f7cff, #6c5ce7);
+  color: #fff;
+  border-radius: 18px 18px 4px 18px;
+  box-shadow: 0 4px 15px rgba(79, 124, 255, 0.3);
+}
+/* ---- AI bubble: glass morphism + glowing border ---- */
+.assistant .bubble-content {
+  background: var(--color-white);
+  border-radius: 4px 18px 18px 18px;
+  border: 1px solid var(--color-border);
+  box-shadow: 0 2px 12px rgba(100, 80, 200, 0.06);
+}
+/* Dark mode — AI bubble: stronger glass + purple glow */
+[data-theme='dark'] .assistant .bubble-content {
+  background: rgba(120, 110, 200, 0.06);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(130, 110, 220, 0.25);
+  box-shadow: 0 2px 16px rgba(100, 80, 200, 0.12);
 }
 .bubble-content :deep(pre) {
   background: var(--color-bg);

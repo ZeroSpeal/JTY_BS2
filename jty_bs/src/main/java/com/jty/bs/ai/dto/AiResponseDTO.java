@@ -1,5 +1,6 @@
 package com.jty.bs.ai.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
@@ -9,6 +10,7 @@ import java.util.List;
  * DeepSeek Chat Completion response body.
  */
 @Data
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class AiResponseDTO {
 
     private String id;
@@ -19,6 +21,7 @@ public class AiResponseDTO {
     private Usage usage;
 
     @Data
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public static class Choice {
         private Integer index;
         private AiMessage message;
@@ -28,6 +31,7 @@ public class AiResponseDTO {
     }
 
     @Data
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public static class Usage {
         @JsonProperty("prompt_tokens")
         private Integer promptTokens;

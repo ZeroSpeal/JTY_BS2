@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="visible" title="⚙️ 设置" width="600px" top="6vh" :close-on-click-modal="false" @open="handleOpen">
+  <el-dialog v-model="visible" title="设置" width="600px" top="6vh" :close-on-click-modal="false" @open="handleOpen">
     <el-tabs v-model="activeTab">
       <!-- Tab 1: API Config -->
       <el-tab-pane label="API配置" name="api">
@@ -22,15 +22,15 @@
       <!-- Tab 2: Custom Prompts -->
       <el-tab-pane label="角色Prompt" name="prompts">
         <div class="prompt-section">
-          <label class="prompt-label">🤖 通用助手</label>
+          <label class="prompt-label">通用助手</label>
           <el-input v-model="prompts.default" type="textarea" :rows="4" />
         </div>
         <div class="prompt-section">
-          <label class="prompt-label">💻 编程专家</label>
+          <label class="prompt-label">编程专家</label>
           <el-input v-model="prompts.programming" type="textarea" :rows="4" />
         </div>
         <div class="prompt-section">
-          <label class="prompt-label">📖 学习助手</label>
+          <label class="prompt-label">学习助手</label>
           <el-input v-model="prompts.study" type="textarea" :rows="4" />
         </div>
       </el-tab-pane>

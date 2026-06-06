@@ -4,7 +4,23 @@
       <h2>👤 个人信息</h2>
     </div>
 
-    <el-row :gutter="20">
+    <!-- Loading skeleton -->
+    <el-row v-if="pageLoading" :gutter="20">
+      <el-col :xs="24" :sm="24" :md="14">
+        <el-card>
+          <template #header><el-skeleton :rows="1" animated /></template>
+          <el-skeleton :rows="6" animated />
+        </el-card>
+      </el-col>
+      <el-col :xs="24" :sm="24" :md="10">
+        <el-card>
+          <template #header><el-skeleton :rows="1" animated /></template>
+          <el-skeleton :rows="3" animated />
+        </el-card>
+      </el-col>
+    </el-row>
+
+    <el-row v-else :gutter="20">
       <!-- Profile Edit -->
       <el-col :xs="24" :sm="24" :md="14">
         <el-card>
@@ -75,6 +91,7 @@ const formRef = ref(null)
 const pwdFormRef = ref(null)
 const saving = ref(false)
 const changing = ref(false)
+const pageLoading = ref(true)
 
 const profileForm = reactive({
   username: '', nickname: '', email: '', phone: '', role: '', createTime: ''
@@ -99,6 +116,7 @@ onMounted(async () => {
     const profile = await getProfile()
     Object.assign(profileForm, profile)
   } catch { /* handled by interceptor */ }
+  finally { pageLoading.value = false }
 })
 
 async function handleSave() {

@@ -1,7 +1,11 @@
 <template>
   <div class="knowledge-admin page-card">
+    <div class="page-header">
+      <h2>📚 知识库文档管理</h2>
+      <p>管理用户上传的知识库文档，支持批量删除</p>
+    </div>
     <div class="page-toolbar">
-      <h3>知识库文档管理</h3>
+      <h3>文档列表</h3>
       <div style="display:flex;gap:12px;">
         <el-input v-model="keyword" placeholder="搜索文档标题" style="width:200px" clearable @clear="fetchList" @keyup.enter="fetchList">
           <template #prefix><el-icon><Search /></el-icon></template>

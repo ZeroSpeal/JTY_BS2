@@ -3,8 +3,8 @@
     <!-- Sidebar -->
     <el-aside :width="sidebarCollapsed ? '64px' : '220px'" class="admin-sidebar">
       <div class="sidebar-header">
-        <span v-if="!sidebarCollapsed">🔧 管理后台</span>
-        <span v-else>🔧</span>
+        <span v-if="!sidebarCollapsed">管理后台</span>
+        <span v-else>管理</span>
       </div>
       <SidebarMenu :collapsed="sidebarCollapsed" />
     </el-aside>
@@ -23,9 +23,9 @@
             <span class="admin-user">{{ userStore.userInfo?.username }}</span>
             <template #dropdown>
               <el-dropdown-item command="theme">
-                {{ appStore.darkMode ? '☀️ 切换亮色' : '🌙 切换暗色' }}
+                {{ appStore.darkMode ? '切换亮色' : '切换暗色' }}
               </el-dropdown-item>
-              <el-dropdown-item command="settings">⚙️ API设置</el-dropdown-item>
+              <el-dropdown-item command="settings">API设置</el-dropdown-item>
               <el-dropdown-item command="logout" divided>退出登录</el-dropdown-item>
             </template>
           </el-dropdown>

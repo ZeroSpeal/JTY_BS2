@@ -1,7 +1,11 @@
 <template>
   <div class="chat-records-admin page-card">
+    <div class="page-header">
+      <h2>💬 聊天记录管理</h2>
+      <p>查看所有用户的AI对话记录，支持批量删除</p>
+    </div>
     <div class="page-toolbar">
-      <h3>聊天记录管理</h3>
+      <h3>记录列表</h3>
       <div style="display:flex;gap:12px;">
         <el-input v-model="keyword" placeholder="搜索内容" style="width:200px" clearable @clear="fetchList" @keyup.enter="fetchList">
           <template #prefix><el-icon><Search /></el-icon></template>

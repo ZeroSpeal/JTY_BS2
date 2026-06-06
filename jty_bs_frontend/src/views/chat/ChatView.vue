@@ -16,9 +16,33 @@
     <div class="chat-area">
       <!-- Empty prompt when no session active -->
       <div v-if="!chatStore.activeSessionId" class="no-session">
-        <el-empty description="请选择或新建一个对话" :image-size="160">
-          <template #image><span style="font-size:80px;">💬</span></template>
-        </el-empty>
+        <div class="welcome-screen">
+          <div class="welcome-icon">🤖</div>
+          <h2>智能知识库问答系统</h2>
+          <p class="welcome-desc">基于 DeepSeek 大模型，上传知识库文档后即可获得精准回答</p>
+          <div class="quick-actions">
+            <el-button type="primary" size="large" :icon="Plus" @click="handleNewSession('New Chat')">
+              开始新对话
+            </el-button>
+            <el-button size="large" @click="$router.push('/knowledge')">
+              上传知识库
+            </el-button>
+          </div>
+          <div class="quick-prompts">
+            <p class="prompt-label">💡 试试这些问题：</p>
+            <div class="prompt-chips">
+              <el-tag
+                v-for="q in sampleQuestions"
+                :key="q"
+                class="prompt-chip"
+                :disable-transitions="false"
+                @click="handleSend(q)"
+              >
+                {{ q }}
+              </el-tag>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Active chat -->
@@ -47,6 +71,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { Plus } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { useChatStore } from '@/stores/chat'
 import { useAppStore } from '@/stores/app'
@@ -62,6 +87,13 @@ const appStore = useAppStore()
 const sessionsLoading = ref(false)
 const knowledgeMode = ref(false)
 const roleType = ref('default')
+
+const sampleQuestions = [
+  '什么是机器学习？',
+  '用Python写一个快速排序',
+  '如何优化数据库查询性能？',
+  '请解释RESTful API设计原则'
+]
 
 onMounted(async () => {
   await handleSessionsUpdated()
@@ -172,5 +204,61 @@ async function handleShare(sessionId) {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+.welcome-screen {
+  text-align: center;
+  padding: 40px 24px;
+  max-width: 520px;
+}
+.welcome-icon {
+  font-size: 72px;
+  margin-bottom: 16px;
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.welcome-screen h2 {
+  font-size: 22px;
+  color: var(--color-text);
+  margin: 0 0 8px 0;
+}
+.welcome-desc {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  margin: 0 0 24px 0;
+  line-height: 1.6;
+}
+.quick-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-bottom: 32px;
+}
+.quick-prompts {
+  text-align: left;
+}
+.prompt-label {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  margin-bottom: 12px;
+}
+.prompt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.prompt-chip {
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  background: var(--color-bg-light);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+.prompt-chip:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-primary);
+  border-color: var(--color-primary);
 }
 </style>

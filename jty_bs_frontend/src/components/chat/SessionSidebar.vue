@@ -36,8 +36,8 @@
           <template #dropdown>
             <el-dropdown-menu>
               <el-dropdown-item command="rename">重命名</el-dropdown-item>
-              <el-dropdown-item command="share">🔗 分享</el-dropdown-item>
-              <el-dropdown-item command="export">📥 导出</el-dropdown-item>
+              <el-dropdown-item command="share">分享</el-dropdown-item>
+              <el-dropdown-item command="export">导出</el-dropdown-item>
               <el-dropdown-item command="delete" divided>删除</el-dropdown-item>
             </el-dropdown-menu>
           </template>

@@ -6,13 +6,13 @@
         <el-button class="mobile-menu-btn" text aria-label="打开菜单" @click="mobileMenuOpen = !mobileMenuOpen">
           <el-icon :size="22"><component :is="mobileMenuOpen ? 'Close' : 'Menu'" /></el-icon>
         </el-button>
-        <span class="logo">🤖 智能知识库问答系统</span>
+        <span class="logo">智能知识库问答系统</span>
       </div>
       <div class="header-right" :class="{ 'mobile-open': mobileMenuOpen }">
         <el-menu mode="horizontal" :default-active="activeMenu" router :ellipsis="false" @select="mobileMenuOpen = false">
-          <el-menu-item index="/chat">💬 AI对话</el-menu-item>
-          <el-menu-item index="/knowledge">📚 知识库</el-menu-item>
-          <el-menu-item index="/collect">⭐ 我的收藏</el-menu-item>
+          <el-menu-item index="/chat">AI对话</el-menu-item>
+          <el-menu-item index="/knowledge">知识库</el-menu-item>
+          <el-menu-item index="/collect">我的收藏</el-menu-item>
         </el-menu>
 
         <el-dropdown @command="handleCommand" class="user-dropdown">
@@ -24,9 +24,9 @@
           <template #dropdown>
             <el-dropdown-menu>
               <el-dropdown-item command="theme">
-                {{ appStore.darkMode ? '☀️ 切换亮色' : '🌙 切换暗色' }}
+                {{ appStore.darkMode ? '切换亮色' : '切换暗色' }}
               </el-dropdown-item>
-              <el-dropdown-item command="settings">⚙️ API设置</el-dropdown-item>
+              <el-dropdown-item command="settings">API设置</el-dropdown-item>
               <el-dropdown-item command="profile">个人信息</el-dropdown-item>
               <el-dropdown-item v-if="userStore.isAdmin" command="admin" divided>管理后台</el-dropdown-item>
               <el-dropdown-item command="logout" divided>退出登录</el-dropdown-item>

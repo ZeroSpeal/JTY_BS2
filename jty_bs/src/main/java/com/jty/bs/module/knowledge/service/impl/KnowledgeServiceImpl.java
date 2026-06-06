@@ -101,30 +101,49 @@ public class KnowledgeServiceImpl implements KnowledgeService, ChatServiceImpl.K
     }
 
     /**
-     * RAG search: split question into keywords, match against user's documents
-     * using SQL LIKE, and concatenate top 3 results as context.
+     * RAG search: split question into bigrams for Chinese + words for English,
+     * match against user's documents using SQL LIKE with OR logic,
+     * and concatenate top 3 results as context.
      *
-     * This is a simple keyword-based approach. For production, replace with
-     * vector search (Elasticsearch / Milvus / Redis vector search) for
-     * semantic matching.
+     * For Chinese text (no spaces between words), this generates consecutive
+     * 2-character bigrams so "焦腾垚是谁" → ["焦腾","腾垚","垚是","是谁"].
+     *
+     * For production, replace with vector search (Elasticsearch / Milvus).
      */
     @Override
     public String searchRelevant(Long userId, String question) {
         if (!StringUtils.hasText(question)) return null;
 
-        // Split question into keywords (Chinese: character-level; English: word-level)
-        String[] keywords = question.split("[\\s，,。.！!？?]+");
-        if (keywords.length == 0) return null;
+        // Generate search tokens: punctuation-split words + Chinese bigrams
+        java.util.Set<String> tokens = new java.util.LinkedHashSet<>();
 
-        // Build LIKE conditions OR'd together
+        // 1. Full keywords from punctuation-based split (works for English)
+        String[] segments = question.split("[\\s，,。.！!？?：:、]+");
+        for (String seg : segments) {
+            if (seg.length() >= 2) {
+                tokens.add(seg);
+                // 2. Generate bigrams for Chinese text (no-space languages)
+                if (seg.length() >= 3 && seg.length() <= 20) {
+                    for (int i = 0; i < seg.length() - 1; i++) {
+                        tokens.add(seg.substring(i, i + 2));
+                    }
+                }
+            }
+        }
+
+        if (tokens.isEmpty()) return null;
+
+        // Build LIKE conditions with OR logic — try each token, limit to 10
         LambdaQueryWrapper<KnowledgeDoc> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(KnowledgeDoc::getUserId, userId);
-        // Search using the first meaningful keyword
-        for (String kw : keywords) {
-            if (kw.length() >= 2) {
-                wrapper.like(KnowledgeDoc::getContent, kw);
-                break;
+        int count = 0;
+        for (String token : tokens) {
+            if (count == 0) {
+                wrapper.like(KnowledgeDoc::getContent, token);
+            } else {
+                wrapper.or().like(KnowledgeDoc::getContent, token);
             }
+            if (++count >= 10) break;
         }
         wrapper.last("LIMIT 3");
 
@@ -142,7 +161,8 @@ public class KnowledgeServiceImpl implements KnowledgeService, ChatServiceImpl.K
                    .append(snippet).append("\n\n");
         }
 
-        log.info("RAG search: question='{}', matched {} docs", question, docs.size());
+        log.info("RAG search: question='{}', tokens={}, matched {} docs",
+                question, tokens.size(), docs.size());
         return context.toString();
     }
 

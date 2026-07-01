@@ -95,3 +95,17 @@ CREATE TABLE IF NOT EXISTS chat_share (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS uk_share_token ON chat_share (token);
 CREATE INDEX IF NOT EXISTS idx_share_session ON chat_share (session_id);
+
+-- ============================================================
+-- 默认账号（仅在表为空时插入，首次启动后生效）
+-- 管理员: admin / admin123
+-- 普通用户: test / test123
+-- 首次登录后请修改密码！
+-- ============================================================
+INSERT INTO user (username, password, nickname, role, status)
+SELECT 'admin', '$2a$10$sT6cc/nXGwEkRs0eBcnuKObUtaq.GQ89jcMq9iteK2fSP/nztp5oC', 'System Admin', 'ADMIN', 1
+WHERE NOT EXISTS (SELECT 1 FROM user WHERE username = 'admin');
+
+INSERT INTO user (username, password, nickname, role, status)
+SELECT 'test', '$2a$10$FHwLJM4jq0j17T5b5ufyL.C2A2cwsDfopfqicbs7XgvOXe7eYeIAq', 'Test User', 'USER', 1
+WHERE NOT EXISTS (SELECT 1 FROM user WHERE username = 'test');

@@ -134,17 +134,22 @@ public class KnowledgeServiceImpl implements KnowledgeService, ChatServiceImpl.K
         if (tokens.isEmpty()) return null;
 
         // Build LIKE conditions with OR logic — try each token, limit to 10
+        // MUST wrap OR conditions in and() to keep user_id filter effective:
+        //   WHERE user_id = ? AND (content LIKE '%t1%' OR content LIKE '%t2%' OR ...)
+        // Without and(), OR would leak across users due to SQL operator precedence.
         LambdaQueryWrapper<KnowledgeDoc> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(KnowledgeDoc::getUserId, userId);
-        int count = 0;
-        for (String token : tokens) {
-            if (count == 0) {
-                wrapper.like(KnowledgeDoc::getContent, token);
-            } else {
-                wrapper.or().like(KnowledgeDoc::getContent, token);
+        int[] count = {0};
+        wrapper.and(w -> {
+            for (String token : tokens) {
+                if (count[0] == 0) {
+                    w.like(KnowledgeDoc::getContent, token);
+                } else {
+                    w.or().like(KnowledgeDoc::getContent, token);
+                }
+                if (++count[0] >= 10) break;
             }
-            if (++count >= 10) break;
-        }
+        });
         wrapper.last("LIMIT 3");
 
         List<KnowledgeDoc> docs = knowledgeDocMapper.selectList(wrapper);

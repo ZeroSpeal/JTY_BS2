@@ -28,5 +28,21 @@ Thumbs.db
 # === Claude (internal) ===
 .claude/
 
+# === Archives ===
+*.7z
+*.zip
+
 # === Logs ===
 *.log
+
+# === Build & Package ===
+package/
+effective-pom.xml
+claude-hud/
+
+# === Temp Scripts ===
+fix_doc_format.py
+format_experiment_report.py
+
+# === Document Reports ===
+*.docx

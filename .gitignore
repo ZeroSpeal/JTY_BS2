@@ -46,3 +46,8 @@ format_experiment_report.py
 
 # === Document Reports ===
 *.docx
+*.pptx
+
+# === PPT Skill ===
+ppt-master/
+generate_ppt.py
